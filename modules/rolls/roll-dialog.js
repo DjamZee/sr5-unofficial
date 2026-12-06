@@ -2,6 +2,9 @@ import {
   refuseByRule, capByRule
 } from "../system/rule-locks.js"
 import {
+  psychometryModifiers
+} from "../system/psychometry-rules.js"
+import {
   halveCalledShot, firearmCommandIsFree
 } from '../entities/items/weaponTraits.js'
 import {
@@ -381,6 +384,8 @@ export default class SR5_RollDialog {
     //General commands for checkbox
     const filledCheckboxes = element.querySelectorAll('.SR-ModCheckboxFilled'); if (filledCheckboxes.length) this._filledCheckBox(filledCheckboxes, element, dialogData)
     element.querySelectorAll('.SR-ModCheckbox').forEach(el => el.addEventListener('change', ev => this._checkboxModifier(ev, element, dialogData)))
+    //The Psychometry Table (Street Grimoire p. 146), read again as a whole at each change
+    element.querySelectorAll('.SR-Psychometry').forEach(el => el.addEventListener('change', () => this._updatePsychometry(element, dialogData)))
     //Situational effects, ticked by hand (roll-helpers/situational.js)
     element.querySelectorAll('.SR-SituationalCheckbox').forEach(el => el.addEventListener('change', ev => this._situationalModifier(ev, element, dialogData)))
     this._toggleSituationalList(element, dialogData)
@@ -894,6 +899,38 @@ export default class SR5_RollDialog {
     if (dice) dialogData.dicePool.modifiers.push({
       type: "technomancerStream", label: game.i18n.localize(SR5.dicePoolModTypes.technomancerStream), value: dice
     })
+    this.updateDicePoolValue(html)
+  }
+
+  //Psychometry Table (Street Grimoire p. 146): one dice pool modifier per line that applies, all replaced at each change
+  _updatePsychometry(html, dialogData){
+    const field = psy => html.querySelector(`.SR-Psychometry[data-psy="${psy}"]`)
+    const boxes = {
+    }
+    html.querySelectorAll('.SR-Psychometry[data-psy="box"]').forEach(el => boxes[el.dataset.key] = el.checked)
+    const mods = psychometryModifiers({
+      time: field("time")?.value,
+      extraDecades: field("extraDecades")?.value,
+      boxes,
+      focus: {
+        checked: field("focusChecked")?.checked, rating: field("focusRating")?.value
+      },
+      purification: {
+        checked: field("purificationChecked")?.checked, force: field("purificationForce")?.value
+      },
+      extraImprints: field("extraImprints")?.value,
+      attempts: field("attempts")?.value,
+    })
+    html.querySelectorAll('input[name^="psy_"]').forEach(el => el.value = 0)
+    dialogData.dicePool.modifiers = dialogData.dicePool.modifiers.filter(m => !String(m.type).startsWith("psychometry"))
+    for (const m of mods) {
+      const display = html.querySelector(`[name="psy_${m.key.startsWith("time_") ? "time" : m.key}"]`)
+      if (display) display.value = m.value
+      const label = game.i18n.localize(m.key.startsWith("time_") ? `SR5.PsychometryTime_${m.key.slice(5)}` : `SR5.Psychometry_${m.key}`)
+      dialogData.dicePool.modifiers.push({
+        type: `psychometry_${m.key}`, label: m.count ? `${label} (${m.count})` : label, value: m.value
+      })
+    }
     this.updateDicePoolValue(html)
   }
 

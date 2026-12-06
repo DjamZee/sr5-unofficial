@@ -32,6 +32,9 @@ import {
   lifestyleOptionEffectKey
 } from "./lifestyle-options.js"
 import {
+  providedByTraveler
+} from "./lifestyle-traveler.js"
+import {
   purityStateArmorPenetration
 } from "./adept-powers-btb.js"
 import {
@@ -1770,6 +1773,9 @@ export class SR5_UtilityItem extends Actor {
 
   ////////////////////// STYLE DE VIE  ///////////////////////
   // Calcul le loyer et les attributs des styles de vie
+  // itemData.level is the rank an option's minimum lifestyle is compared with (Hard Targets p. 141, Butte p. 19):
+  // Street 1, Squatter and Bolt Hole 2, Low and Traveler 3, Middle and Commercial 4, High 5, Luxury 6. An option
+  // whose minimum is Commercial belongs to that lifestyle and is paid on any other.
   static _handleLifeStyle(itemData, owner = null) {
     switch (itemData.type) {
       case "luxury":
@@ -1847,7 +1853,7 @@ export class SR5_UtilityItem extends Actor {
         itemData.neighborhood.base = 1
         itemData.neighborhood.max = 4
         itemData.point.base = 4
-        itemData.level = 0
+        itemData.level = 2
         if (itemData.options.map(c => c.name).indexOf("notAHome") == -1) itemData.options.push({
           name: "notAHome"
         })
@@ -1860,7 +1866,7 @@ export class SR5_UtilityItem extends Actor {
         itemData.security.max = 4
         itemData.neighborhood.base = 2
         itemData.neighborhood.max = 4
-        itemData.level = 0
+        itemData.level = 3
         break
       case "commercial":
         itemData.price.base = 8000
@@ -1871,418 +1877,432 @@ export class SR5_UtilityItem extends Actor {
         itemData.neighborhood.base = 4
         itemData.neighborhood.max = 6
         itemData.point.base = 4
-        itemData.level = 7
+        itemData.level = 4
         break
       default:
         itemData.price.base = 0
         itemData.level = 0
     }
 
+    // An option's monthly cost is paid below its minimum lifestyle (Hard Targets p. 141). A Traveler's Assets and
+    // Services are provided by the establishment: they add nothing to its cost, and its points go to Comforts and
+    // Security only (Run Faster p. 212)
+    const provided = option => providedByTraveler(itemData.type, option.type, option.name)
+    const isPaid = (option, minRank) => itemData.level < minRank && !provided(option)
+    const spendPoints = (option, ...modifier) => {
+      if (provided(option)) option.point = 0
+      else SR5_EntityHelpers.updateModifier(itemData.point, ...modifier)
+    }
     let lists = SR5
     for (let option of itemData.options) {
+      // The cost is worked out again each time: a price stored with an older option is not billed
+      delete option.price
       switch (option.name){
         case "specialWorkArea":
           option.type = 'positiveOption'
           option.price = 1000
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           break
         case "cramped":          
           option.type = 'negativeOption'
           option.price = -itemData.price.base * 0.1
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           break
         case "difficultToFind":          
           option.type = 'negativeOption'
           option.price = itemData.price.base * 0.1
           option.point = 1
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.point)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.point)
           break
         case "extraSecure":
           option.price = itemData.price.base * 0.2
           option.type = 'positiveOption'
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           break
         case "dangerousArea":
           option.price = -itemData.price.base * 0.2
           option.type = 'negativeOption'
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           break
         case "armory":
           option.type = 'asset'
           option.level = 'high'
           option.point = -2
-          if (itemData.level < 5) {
+          if (isPaid(option, 5)) {
             option.price = 1000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "cleaningServiceStandard":
           option.level = 'high'
           option.point = -1
           option.type = 'service'
-          if (itemData.level < 5) {              
-            option.price = 1000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          if (isPaid(option, 5)) {              
+            option.price = 100
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "cleaningServiceMage":
           option.level = 'high'
           option.type = 'service'
           option.point = -1
-          if (itemData.level < 5) {              
-            option.price = 1000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          if (isPaid(option, 5)) {              
+            option.price = 200
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "cleaningServicePollution":
           option.level = 'high'
           option.point = -1
           option.type = 'service'
-          if (itemData.level < 5) {              
-            option.price = 1000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          if (isPaid(option, 5)) {              
+            option.price = 400
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
+        // No minimum lifestyle and tied to the character, not to the place (Run Faster p. 218): paid on every
+        // lifestyle, the Traveler's included (lifestyle-traveler.js)
         case "discreetCleaningService":
-          option.level = 'high'
+          option.level = ''
           option.point = -4
           option.type = 'service'
-          if (itemData.level < 5) {              
+          if (isPaid(option, Infinity)) {
             option.price = 10000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "discreetDeliveryman":
-          option.price = 100
           option.type = 'service'
           option.point = -3
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          option.price = 0
+          if (isPaid(option, Infinity)) option.price = 100
+          if (option.price) SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "garageAirplane":
           option.level = 'luxury'
           option.type = 'asset'
           option.point = -4
-          if (itemData.level < 6) {
+          if (isPaid(option, 6)) {
             option.price = 20000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, -4)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, -4)
           break
         case "garageBoat":
           option.level = 'high'
           option.point = -3
           option.type = 'asset'
-          if (itemData.level < 5) {
+          if (isPaid(option, 5)) {
             option.price = 5000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "garageSmallCar":
           option.level = 'medium'
           option.type = 'asset'
           option.point = -1
-          if (itemData.level < 4) {              
+          if (isPaid(option, 4)) {              
             option.price = 50
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "garageLargeCar":
           option.level = 'medium'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 100
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "garageHelicopter":
           option.level = 'luxury'
           option.point = -4
           option.type = 'asset'
-          if (itemData.level < 6) {
+          if (isPaid(option, 6)) {
             option.price = 10000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "greenHouse":
           option.level = 'high'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 5) {              
+          if (isPaid(option, 5)) {              
             option.price = 500
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "gridSubscription":
           option.level = 'medium'
           option.point = -1
           option.type = 'asset'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 50
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "gym":
           option.level = 'medium'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 300
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "indoorArboretum":
           option.level = 'high'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 5) {
+          if (isPaid(option, 5)) {
             option.price = 500
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "localBarPatron":
           option.level = 'low'
           option.point = -1
           option.type = 'outing'
-          if (itemData.level < 3) {              
+          if (isPaid(option, 3)) {              
             option.price = 25
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "merchandiseGoods":
           option.level = 'commercial'
           option.point = -1
           option.type = 'service'
-          if (itemData.level < 7) {              
+          if (itemData.type !== "commercial") {              
             option.price = 10000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "merchandisePawnShop":
           option.level = 'commercial'
           option.point = -2
           option.type = 'service'
-          if (itemData.level < 7) {              
+          if (itemData.type !== "commercial") {              
             option.price = 10000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "merchandiseUsedGoods":
           option.level = 'commercial'
           option.point = -2
           option.type = 'service'
-          if (itemData.level < 7) {              
+          if (itemData.type !== "commercial") {              
             option.price = 10000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "panicRoom":
           option.level = 'high'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 5) {
+          if (isPaid(option, 5)) {
             option.price = 1000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "patronConcerts":
           option.level = 'medium'
           option.point = -1
           option.type = 'outing'
-          if (itemData.level < 4) {              
+          if (isPaid(option, 4)) {              
             option.price = 100
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "patronPrivateClub":
           option.level = 'high'
           option.point = -1
           option.type = 'outing'
-          if (itemData.level < 5) {
+          if (isPaid(option, 5)) {
             option.price = 200
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "patronPublicEntertainment":
           option.level = 'low'
           option.point = -1
           option.type = 'outing'
-          if (itemData.level < 3) {              
+          if (isPaid(option, 3)) {              
             option.price = 75
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "patronThemeParks":
           option.level = 'medium'
           option.point = -1
           option.type = 'outing'
-          if (itemData.level < 4) {              
+          if (isPaid(option, 4)) {              
             option.price = 100
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "privateRoom":
           option.level = 'squatter'
           option.point = -1
           option.type = 'asset'
-          if (itemData.level < 2) {
+          if (isPaid(option, 2)) {
             option.price = 20
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "publicTransportation":
           option.level = 'low'
           option.point = -1
           option.type = 'service'
-          if (itemData.level < 3) {
+          if (isPaid(option, 3)) {
             option.price = 50
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "railwayPass":
           option.level = 'medium'
           option.point = -1
           option.type = 'service'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 75
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "shootingRange":
           option.level = 'high'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 5) {
+          if (isPaid(option, 5)) {
             option.price = 500
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "soyProcessingUnit":
           option.level = 'medium'
           option.point = -1
           option.type = 'asset'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 20
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "sportsCourt":
           option.level = 'high'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 5) {
+          if (isPaid(option, 5)) {
             option.price = 300
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "swimmingPool":
           option.level = 'medium'
           option.point = -1
           option.type = 'asset'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 100
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "walkinFreezer":
           option.level = 'commercial'
           option.point = -1
           option.type = 'asset'
-          if (itemData.level < 7) {
+          if (itemData.type !== "commercial") {
             option.price = 1000
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "workshopFacility":
           option.level = 'medium'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 2500
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "yard":
           option.level = 'low'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 3) {
+          if (isPaid(option, 3)) {
             option.price = 50
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "zenDenBatCave":
           option.level = 'medium'
           option.point = -2
           option.type = 'asset'
-          if (itemData.level < 4) {
+          if (isPaid(option, 4)) {
             option.price = 100
-            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           }
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "angryDrunkReputation":
           option.point = 1
           option.type = 'negativeOption'
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "corporateOwned":
           option.point = -3
           itemData.comforts.max += 1
           itemData.security.max += 1
           option.type = 'positiveOption'
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "hotelCalifornia":
           option.point = 1
           option.type = 'negativeOption'
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "maidIsOut":
           option.point = 1
           option.type = 'negativeOption'
           itemData.comforts.max -= 1
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "notAHome":
           option.point = 1
           itemData.comforts.max -= 1
           option.type = 'negativeOption'
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "onlyGoodThingAbout":
           option.type = 'positiveOption'
@@ -2290,25 +2310,99 @@ export class SR5_UtilityItem extends Actor {
         case "safehouse":
           option.price = 500
           option.type = 'positiveOption'
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           break
         case "safetyThird":
           option.point = 1
           option.type = 'negativeOption'
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "thrifty":
           option.price = -1000
           option.point = -2
           option.type = 'negativeOption'
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "wZone":
           option.point = 1
           option.type = 'negativeOption'
-          SR5_EntityHelpers.updateModifier(itemData.neighborhood, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, -1)
-          SR5_EntityHelpers.updateModifier(itemData.point, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point/2)
+          SR5_EntityHelpers.updateModifier(itemData.neighborhood, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, -1)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
+          break
+        // Hard Targets p. 142-143 and Shadows in Focus: Butte p. 20. The points are counted whole, as the book gives
+        // them; the monthly cost of an asset, an outing or a service is paid only below its minimum lifestyle (Hard
+        // Targets p. 141). The rest of each effect is in the option's text.
+        case "escapeTunnel":
+        case "huntingGathering": {
+          const isTunnel = option.name === "escapeTunnel"
+          option.rated = true
+          option.rating = Math.max(1, Math.trunc(Number(option.rating) || 1))
+          if (!isTunnel) option.rating = Math.min(option.rating, 4)
+          option.type = isTunnel ? 'asset' : 'outing'
+          option.level = 'squatter'
+          option.point = -option.rating
+          option.price = 0
+          if (isPaid(option, 2)) {
+            option.price = (isTunnel ? 75 : 15) * option.rating
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          }
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
+          break
+        }
+        case "garageStable":
+        case "butlerDrone":
+        case "butlerServants":
+        case "butlerZombies": {
+          const rule = {
+            garageStable: {
+              type: 'asset', level: 'medium', rank: 4, point: -1, price: 200 
+            },
+            butlerDrone: {
+              type: 'service', level: 'high', rank: 5, point: -1, price: 7000 
+            },
+            butlerServants: {
+              type: 'service', level: 'luxury', rank: 6, point: -2, price: 15000 
+            },
+            butlerZombies: {
+              type: 'service', level: 'high', rank: 5, point: -2, price: 20000 
+            },
+          }[option.name]
+          option.type = rule.type
+          option.level = rule.level
+          option.point = rule.point
+          option.price = 0
+          if (isPaid(option, rule.rank)) {
+            option.price = rule.price
+            SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          }
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
+          break
+        }
+        case "dugAHole":
+        case "householdGremlins1":
+        case "householdGremlins2":
+        case "haunted":
+        case "noGodsNoMasters": {
+          option.type = option.name === "dugAHole" ? 'positiveOption' : 'negativeOption'
+          option.price = {
+            dugAHole: 2000,
+            householdGremlins1: -300,
+            householdGremlins2: -600,
+            haunted: -itemData.price.base * 0.2,
+            noGodsNoMasters: -itemData.price.base * 0.1,
+          }[option.name]
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          break
+        }
+        case "limitedBuildingSpace":
+        case "laxSecurity":
+        case "roughNeighborhood":
+          option.type = 'negativeOption'
+          option.point = 1
+          if (option.name === "laxSecurity") SR5_EntityHelpers.updateModifier(itemData.security, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, -1)
+          if (option.name === "roughNeighborhood") SR5_EntityHelpers.updateModifier(itemData.neighborhood, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, -1)
+          spendPoints(option, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "addComforts":
           option.price = itemData.price.base * 0.1
@@ -2317,9 +2411,9 @@ export class SR5_UtilityItem extends Actor {
           if (itemData.type == "streets") {
             option.price = 50
           }
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           SR5_EntityHelpers.updateModifier(itemData.comforts, 'addComforts', `${game.i18n.localize('SR5.LifeStyleOptions')}`, 1)
-          SR5_EntityHelpers.updateModifier(itemData.point, 'addComforts', `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
+          spendPoints(option, 'addComforts', `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "addSecurity":
           option.price = itemData.price.base * 0.1
@@ -2328,9 +2422,9 @@ export class SR5_UtilityItem extends Actor {
           if (itemData.type == "streets") {
             option.price = 50
           }
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           SR5_EntityHelpers.updateModifier(itemData.security, 'addSecurity', `${game.i18n.localize('SR5.LifeStyleOptions')}`, 1)
-          SR5_EntityHelpers.updateModifier(itemData.point, 'addSecurity', `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
+          spendPoints(option, 'addSecurity', `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         case "addNeighborhood":
           option.price = itemData.price.base * 0.1
@@ -2339,9 +2433,9 @@ export class SR5_UtilityItem extends Actor {
           if (itemData.type == "streets") {
             option.price = 50
           }
-          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.lifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
+          SR5_EntityHelpers.updateModifier(itemData.price, `${game.i18n.localize(lists.allLifestyleOptions[option.name])}`, `${game.i18n.localize('SR5.LifeStyleOptions')} (${game.i18n.localize(lists.lifestyleOptionsTypes[option.type])})`, option.price)
           SR5_EntityHelpers.updateModifier(itemData.neighborhood, 'addNeighborhood', `${game.i18n.localize('SR5.LifeStyleOptions')}`, 1)
-          SR5_EntityHelpers.updateModifier(itemData.point, 'addNeighborhood', `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
+          spendPoints(option, 'addNeighborhood', `${game.i18n.localize('SR5.LifeStyleOptions')}`, option.point)
           break
         default:
 
@@ -2356,8 +2450,8 @@ export class SR5_UtilityItem extends Actor {
     }
 
     SR5_EntityHelpers.updateValue(itemData.comforts,0,itemData.comforts.max)
-    SR5_EntityHelpers.updateValue(itemData.security,0,itemData.comforts.max)
-    SR5_EntityHelpers.updateValue(itemData.neighborhood,0,itemData.comforts.max)
+    SR5_EntityHelpers.updateValue(itemData.security,0,itemData.security.max)
+    SR5_EntityHelpers.updateValue(itemData.neighborhood,0,itemData.neighborhood.max)
     SR5_EntityHelpers.updateValue(itemData.point)
 
     if (itemData.neighborhood.value == "0") {

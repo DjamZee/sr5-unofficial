@@ -149,6 +149,11 @@
 </li>
 {{/if}}
 
+<!-- PSYCHOMETRY METAMAGIC (Street Grimoire p. 146-147) -->
+{{#if dialogSwitch.psychometry}}
+    {{> systems/sr5/templates/rolls/rollDialogPartial/psychometry.hbs}}
+{{/if}}
+
 <!-- CENTERING METAMAGIC -->
 {{#if dialogSwitch.centering}}
     {{> systems/sr5/templates/rolls/rollDialogPartial/centering.hbs}}

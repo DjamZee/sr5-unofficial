@@ -49,6 +49,9 @@ import {
   isStructuredSpell, pushedHits
 } from "./roll-helpers/arcana-metamagics.js"
 import {
+  psychometryInfoLevel
+} from "../system/psychometry-rules.js"
+import {
   refreshWoundModifiers
 } from "./roll-helpers/extended-wounds.js"
 import {
@@ -1036,6 +1039,17 @@ export class SR5_RollTest {
       case "resistanceSimple":
       case "matrixDefenseSimple":
       case "astralTracking":
+        break
+      case "psychometry": {
+        //Street Grimoire p. 146-147: the information read for the hits, then the -2 dice to every other action
+        //while the reading lasts (1D6 minutes or the gamemaster's choice); text lines, no action
+        const level = psychometryInfoLevel(cardData.roll?.hits)
+        cardData.chatCard.buttons.psychometryInfo = SR5_RollMessage.generateChatButton("SR-CardButtonHit endTest", "",
+          `${game.i18n.localize("SR5.PsychometryInfo")}${colon}${game.i18n.localize(`SR5.PsychometryInfo_${level}`)} (${game.i18n.localize("SR5.PsychometryPageInfo")})`)
+        cardData.chatCard.buttons.psychometryReminder = SR5_RollMessage.generateChatButton("SR-CardButtonHit endTest", "",
+          `${game.i18n.localize("SR5.PsychometryReminder")} (${game.i18n.localize("SR5.PsychometryPageReminder")})`)
+        break
+      }
       case "derivedAttribute":
       case "illusionResistance": //The active GM compares it with the threshold in his ledger (system/illusion.js)
       case "itemRoll":

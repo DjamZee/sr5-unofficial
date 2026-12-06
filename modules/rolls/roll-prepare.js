@@ -275,6 +275,9 @@ export class SR5_PrepareRollTest {
       case "passThroughDefense":
         rollData = await SR5_GetRollData.passThroughDefense(rollData, chatData)
         break
+      case "psychometry":
+        rollData = await SR5_GetRollData.psychometry(rollData, actor)
+        break
       case "power":
       case "adeptPower":
       case "martialArt":
@@ -614,6 +617,7 @@ export class SR5_PrepareRollTest {
         cover: false,
         extended: false,
         penalty: false,
+        psychometry: false,
         publicGrid: false,
         reagents: false,
         specialization: false,

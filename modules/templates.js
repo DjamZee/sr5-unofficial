@@ -639,6 +639,7 @@ export const preloadHandlebarsTemplates = async function () {
     "systems/sr5/templates/rolls/rollDialogPartial/objectResistanceChoice.hbs",
     "systems/sr5/templates/rolls/rollDialogPartial/astralDamageType.hbs",
     "systems/sr5/templates/rolls/rollDialogPartial/centering.hbs",
+    "systems/sr5/templates/rolls/rollDialogPartial/psychometry.hbs",
     "systems/sr5/templates/rolls/rollDialogPartial/spellShaping.hbs",
     "systems/sr5/templates/rolls/rollDialogPartial/manaBarrierRating.hbs",    
     "systems/sr5/templates/rolls/rollDialogPartial/rammingOptions.hbs",

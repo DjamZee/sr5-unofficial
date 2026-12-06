@@ -18,6 +18,12 @@
         data-helpMessage="{{localize 'SR5.HELP_LifestylePointTravelerMsg'}}">
             <input type="text" data-dtype="Number" class="input" name="system.point.base" value="{{system.point.base}}" onfocus="this.select()">
         </span>
+        {{#if owner}}
+        <div class="col-auto"><button type="button" data-action="rollTravelerPoints" data-tooltip="{{localize 'SR5.LifestyleTravelerPointsRollButton_D'}}"><i class="fas fa-dice"></i> {{localize 'SR5.LifestyleTravelerPointsRollButton'}}</button></div>
+        {{/if}}
+</li>
+<li class="grid">
+    <div class="col-12 SR-GreyColor">{{localize 'SR5.LifestyleTravelerPointsHelp'}}</div>
          {{else}}
          <span class="col-auto SR-GreyColor">({{localize 'SR5.LifeStylePointBase'}}{{localize 'SR5.Colons'}} {{valueOrDash system.point.base}})</span>
          {{/if}}

@@ -20,13 +20,23 @@
 		</li>
 		{{#each actor.metamagics}}
 		<li class="item grid" data-item-id="{{_id}}" draggable="true">
+			{{#if (isPsychometry this)}}
+			<div class="col-9 deplie" data-helpTitle="{{localize 'SR5.HELP_MoreInfos'}}" data-helpMessage="{{localize 'SR5.HELP_MoreInfosMsg'}}">
+				<p>{{name}}</p>
+			</div>
+			<!-- Psychometry (Street Grimoire p. 147): read an object -->
+			<div class="col-1 SR-TextCenter roll-logo sr-roll" data-rolltype="psychometry" data-tooltip="{{localize 'SR5.PsychometryRead'}}">
+				<em class="fas fa-sm fa-hand-sparkles"></em>
+			</div>
+			{{else}}
 			<div class="col-10 deplie" data-helpTitle="{{localize 'SR5.HELP_MoreInfos'}}" data-helpMessage="{{localize 'SR5.HELP_MoreInfosMsg'}}">
 				<p>{{name}}</p>
 			</div>
+			{{/if}}
 			<div class="col-1 SR-TextCenter" data-helpTitle="{{localize 'SR5.HELP_MetamagicActivateToggle' key=name}}"
 			data-helpMessage="{{localize 'SR5.HELP_MetamagicActivateToggleMsg'}}">
 				<a class="toggle-value" data-dtype="Boolean" data-item-id="{{_id}}" data-binding="system.isActive" data-tooltip="{{#if system.isActive}}{{localize 'SR5.Unequip'}}{{else}}{{localize 'SR5.Equip'}}{{/if}}">
-					<em class="fas fa-sm fa-thumbtack {{#if system.isActive}}SR-SubColor{{/if}}"></em></a>
+					<em class="fas fa-sm fa-thumbtack {{#if system.isActive}}SR-SubColor{{else}}SR-SubColor25{{/if}}"></em></a>
 			</div>
 			<div class="col-1 grid SR-TextRight">
 				{{#if ../owner}}

@@ -59,6 +59,9 @@ import {
   isSkillPower, grantableSkills
 } from "./spirit-skill-power.js"
 import {
+  rollTravelerPoints
+} from "./lifestyle-traveler.js"
+import {
   isMentorQuality
 } from "./mentor-link.js"
 import {
@@ -172,6 +175,11 @@ export class SR5ItemSheet extends foundry.applications.api.HandlebarsApplication
       contactFavor: function (event, target) {
         event.preventDefault()
         return onFavorAction(this.document, target.dataset.favor)
+      },
+      // The month's points of a Traveler lifestyle, 1D6 + 2 (Run Faster p. 212, lifestyle-traveler.js)
+      rollTravelerPoints: function (event) {
+        event.preventDefault()
+        return rollTravelerPoints(this.document)
       },
       // The owner switches the device's mode (pan-device-switch.js)
       switchDeviceMode: function (event, target) {

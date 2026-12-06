@@ -25,8 +25,16 @@ import {
 import {
   astralProjectionLimit
 } from "./rolls/roll-helpers/arcana-metamagics.js"
+import {
+  isPsychometry
+} from "./system/psychometry-rules.js"
 
 export const registerHandlebarsHelpers = function () {
+  //Psychometry (Street Grimoire p. 147): its metamagic line carries the button that reads an object
+  Handlebars.registerHelper('isPsychometry', function (item) {
+    return isPsychometry(item)
+  })
+
   //Only a technique that is an action chosen for the roll keeps its switch on the sheet
   Handlebars.registerHelper('martialArtNeedsSwitch', function (system) {
     return martialArtNeedsSwitch(system)

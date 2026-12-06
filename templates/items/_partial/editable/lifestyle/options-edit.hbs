@@ -32,7 +32,7 @@
         <div class="grid">
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleOptionsTypes" type}}</p></div>
         <div class="col-3 SR-TextCenter"><p>{{valueOrDash (nuyen price)}}</p></div>
-        <div class="col-3 SR-TextCenter"><p>{{valueOrDash point}}</p></div>
+        <div class="col-3 SR-TextCenter">{{#if rated}}<input type="number" min="1" data-dtype="Number" name="system.options.{{@i}}.rating" value="{{rating}}" data-tooltip="{{localize 'SR5.LifestyleOptionRating'}}" onfocus="this.select()">{{else}}<p>{{valueOrDash point}}</p>{{/if}}</div>
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleTypes" level}}</p></div>
         </div> 
     </div> 
@@ -60,7 +60,7 @@
         <div class="grid">
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleOptionsTypes" type}}</p></div>
         <div class="col-3 SR-TextCenter"><p>{{valueOrDash (nuyen price)}}</p></div>
-        <div class="col-3 SR-TextCenter"><p>{{valueOrDash point}}</p></div>
+        <div class="col-3 SR-TextCenter">{{#if rated}}<input type="number" min="1" data-dtype="Number" name="system.options.{{@i}}.rating" value="{{rating}}" data-tooltip="{{localize 'SR5.LifestyleOptionRating'}}" onfocus="this.select()">{{else}}<p>{{valueOrDash point}}</p>{{/if}}</div>
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleTypes" level}}</p></div>
         </div> 
     </div> 
@@ -89,7 +89,7 @@
         <div class="grid">
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleOptionsTypes" type}}</p></div>
         <div class="col-3 SR-TextCenter"><p>{{valueOrDash (nuyen price)}}</p></div>
-        <div class="col-3 SR-TextCenter"><p>{{valueOrDash point}}</p></div>
+        <div class="col-3 SR-TextCenter">{{#if rated}}<input type="number" min="1" data-dtype="Number" name="system.options.{{@i}}.rating" value="{{rating}}" data-tooltip="{{localize 'SR5.LifestyleOptionRating'}}" onfocus="this.select()">{{else}}<p>{{valueOrDash point}}</p>{{/if}}</div>
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleTypes" level}}</p></div>
         </div> 
     </div> 
@@ -116,7 +116,7 @@
         <div class="grid">
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleOptionsTypes" type}}</p></div>
         <div class="col-3 SR-TextCenter"><p>{{valueOrDash (nuyen price)}}</p></div>
-        <div class="col-3 SR-TextCenter"><p>{{valueOrDash point}}</p></div>
+        <div class="col-3 SR-TextCenter">{{#if rated}}<input type="number" min="1" data-dtype="Number" name="system.options.{{@i}}.rating" value="{{rating}}" data-tooltip="{{localize 'SR5.LifestyleOptionRating'}}" onfocus="this.select()">{{else}}<p>{{valueOrDash point}}</p>{{/if}}</div>
         <div class="col-3 SR-TextCenter"><p>{{findTranslation "lifestyleTypes" level}}</p></div>
         </div> 
     </div> 

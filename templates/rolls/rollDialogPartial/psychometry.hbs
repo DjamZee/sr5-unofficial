@@ -1,0 +1,47 @@
+<!-- Psychometry Table (Street Grimoire p. 146): read again by roll-dialog.js _updatePsychometry -->
+<li class="grid SR-TopSeparator">
+    <div class="col-12">{{localize 'SR5.PsychometryTable'}}</div>
+</li>
+<li class="grid">
+    <div class="col-5">{{localize 'SR5.PsychometryTime'}}{{localize 'SR5.Colons'}}</div>
+    <div class="col-6 SR-PaddingRight10">
+        <select class="SR-Psychometry" data-psy="time">
+            {{selectOptions lists.psychometryTimes selected="day"}}
+        </select>
+    </div>
+    <div class="col-1 SR-TextCenter"><input disabled type="number" name="psy_time" value="0" placeholder="0" data-dtype="Number" /></div>
+</li>
+<li class="grid">
+    <div class="col-10">{{localize 'SR5.Psychometry_extraDecades'}}{{localize 'SR5.Colons'}}</div>
+    <div class="col-1 SR-TextRight"><input class="SR-Psychometry" type="number" min="0" data-psy="extraDecades" value="0" data-dtype="Number" /></div>
+    <div class="col-1 SR-TextCenter"><input disabled type="number" name="psy_extraDecades" value="0" placeholder="0" data-dtype="Number" /></div>
+</li>
+{{#each lists.psychometryBoxes as |label key|}}
+<li class="grid">
+    <div class="col-10">{{label}}{{localize 'SR5.Colons'}}</div>
+    <div class="col-1 SR-TextRight"><input type="checkbox" class="SR-Psychometry" data-psy="box" data-key="{{key}}"></div>
+    <div class="col-1 SR-TextCenter"><input disabled type="number" name="psy_{{key}}" value="0" placeholder="0" data-dtype="Number" /></div>
+</li>
+{{/each}}
+<li class="grid">
+    <div class="col-9">{{localize 'SR5.Psychometry_focus'}}{{localize 'SR5.Colons'}}</div>
+    <div class="col-1 SR-TextRight"><input type="checkbox" class="SR-Psychometry" data-psy="focusChecked"></div>
+    <div class="col-1 SR-TextRight"><input class="SR-Psychometry" type="number" min="0" data-psy="focusRating" value="0" data-dtype="Number" data-tooltip="{{localize 'SR5.ItemRating'}}" /></div>
+    <div class="col-1 SR-TextCenter"><input disabled type="number" name="psy_focus" value="0" placeholder="0" data-dtype="Number" /></div>
+</li>
+<li class="grid">
+    <div class="col-9">{{localize 'SR5.Psychometry_purification'}}{{localize 'SR5.Colons'}}</div>
+    <div class="col-1 SR-TextRight"><input type="checkbox" class="SR-Psychometry" data-psy="purificationChecked"></div>
+    <div class="col-1 SR-TextRight"><input class="SR-Psychometry" type="number" min="0" data-psy="purificationForce" value="0" data-dtype="Number" data-tooltip="{{localize 'SR5.Force'}}" /></div>
+    <div class="col-1 SR-TextCenter"><input disabled type="number" name="psy_purification" value="0" placeholder="0" data-dtype="Number" /></div>
+</li>
+<li class="grid">
+    <div class="col-10">{{localize 'SR5.Psychometry_extraImprints'}}{{localize 'SR5.Colons'}}</div>
+    <div class="col-1 SR-TextRight"><input class="SR-Psychometry" type="number" min="0" data-psy="extraImprints" value="0" data-dtype="Number" /></div>
+    <div class="col-1 SR-TextCenter"><input disabled type="number" name="psy_extraImprints" value="0" placeholder="0" data-dtype="Number" /></div>
+</li>
+<li class="grid">
+    <div class="col-10">{{localize 'SR5.Psychometry_attempts'}}{{localize 'SR5.Colons'}}</div>
+    <div class="col-1 SR-TextRight"><input class="SR-Psychometry" type="number" min="0" data-psy="attempts" value="0" data-dtype="Number" /></div>
+    <div class="col-1 SR-TextCenter"><input disabled type="number" name="psy_attempts" value="0" placeholder="0" data-dtype="Number" /></div>
+</li>

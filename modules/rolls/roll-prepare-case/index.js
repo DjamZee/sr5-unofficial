@@ -5,6 +5,9 @@ export {
   default as astralTracking
 } from "./rollData-AstralTracking.js"
 export {
+  default as psychometry
+} from "./rollData-Psychometry.js"
+export {
   default as attributeOnly
 } from "./rollData-AttributeOnly.js"
 export {
