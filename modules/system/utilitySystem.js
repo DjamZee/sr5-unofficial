@@ -129,6 +129,16 @@ export class SR5_SystemHelpers {
       default: 0
     })
 
+    // Free text origins of active effects copied into flags.sr5.origin (migration-effect-origin.js): the version run
+    // on this world. It must run in V13: Foundry V14 sets such an origin to null when it loads the world
+    game.settings.register("sr5", "effectOriginMigration", {
+      name: "SR5.TEXT_TBD",
+      scope: "world",
+      config: false,
+      type: Number,
+      default: 0
+    })
+
     // The former mentor qualities the world migration left as they were (mentor-conversion.js): "actorId.itemId",
     // so that the GM is told of each one once
     game.settings.register("sr5", "mentorMigrationWarned", {

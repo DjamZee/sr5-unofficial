@@ -9,6 +9,9 @@ import {
   runLegacyBiographyMigration
 } from "../migration-legacy-biography.js"
 import {
+  runEffectOriginMigration
+} from "../migration-effect-origin.js"
+import {
   runMentorMigration
 } from "../entities/items/mentor-conversion.js"
 import {
@@ -200,6 +203,9 @@ export function sr5HookReady() {
 
   // The v12 biography keys the database still holds: unset once per world
   runLegacyBiographyMigration().catch(err => console.error("SR5 | legacy biography migration failed", err))
+
+  // The free text origins of active effects copied into flags.sr5.origin, once per world, before Foundry V14 drops them
+  runEffectOriginMigration().catch(err => console.error("SR5 | effect origin migration failed", err))
 
   // The former mentor qualities « Esprit mentor (X) [variant] » of the world actors: the quality linked to the mentor item
   // of the Megapack (DjamZ, 16/10), at each load, idempotent

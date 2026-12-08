@@ -432,7 +432,7 @@ export class ActorSheetSR5 extends foundry.applications.api.HandlebarsApplicatio
   _computeSheetLayout(actor) {
     const prefs = actor.system.sheetPreferences ?? {
     }
-    const layout = computeLayout(this.constructor.name, prefs)
+    const layout = computeLayout(this.constructor.name, prefs, actor)
 
     // Sync Foundry's tabGroups — one independent group per panel
     for (const panel of layout.panels) {

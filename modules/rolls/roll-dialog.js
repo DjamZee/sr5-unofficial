@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "../system/effect-origin.js"
+import {
   refuseByRule, capByRule
 } from "../system/rule-locks.js"
 import {
@@ -313,7 +316,7 @@ export default class SR5_RollDialog {
   // so the initiative must be higher than their combined cost
   static defenseStanceCost(actor, fullDefense, defenseMode){
     let cost = -SR5_ConverterHelpers.activeDefenseToInitMod(defenseMode)
-    if (fullDefense && !actor.effects.find(e => e.origin === "fullDefense")) cost += 10
+    if (fullDefense && !actor.effects.find(e => effectOrigin(e) === "fullDefense")) cost += 10
     return cost
   }
 
@@ -720,7 +723,7 @@ export default class SR5_RollDialog {
         break
       case "fullDefense":
         value = actor.system.specialProperties.fullDefenseValue || 0
-        if (isChecked && !actor.effects.find(e => e.origin === "fullDefense") && !SR5_RollDialog.hasInitiativeForInterruption(actor, SR5_RollDialog.defenseStanceCost(actor, true, dialogData.combat.activeDefenseSelected))) {
+        if (isChecked && !actor.effects.find(e => effectOrigin(e) === "fullDefense") && !SR5_RollDialog.hasInitiativeForInterruption(actor, SR5_RollDialog.defenseStanceCost(actor, true, dialogData.combat.activeDefenseSelected))) {
           ev.target.checked = false
           isChecked = false
         }
@@ -999,7 +1002,7 @@ export default class SR5_RollDialog {
           }
           continue
         case "fullDefense": {
-          let fullDefenseEffect = actor.effects.find(e => e.origin === "fullDefense")
+          let fullDefenseEffect = actor.effects.find(e => effectOrigin(e) === "fullDefense")
           let isInFullDefense = (fullDefenseEffect) ? true : false
           if (isInFullDefense){
             html.querySelector(checkboxName).checked = true
@@ -2061,8 +2064,8 @@ export default class SR5_RollDialog {
           } else inputValue = 0
           break
         case "cover": {
-          let coverEffect = actor.effects.find(e => e.origin === "cover")
-          let coverFullEffect = actor.effects.find(e => e.origin === "coverFull")
+          let coverEffect = actor.effects.find(e => effectOrigin(e) === "cover")
+          let coverFullEffect = actor.effects.find(e => effectOrigin(e) === "coverFull")
           if (coverFullEffect) selectValue = "full"
           else if (coverEffect) selectValue = "partial"
           else selectValue = "none"

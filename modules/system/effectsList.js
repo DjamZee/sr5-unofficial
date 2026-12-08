@@ -1,5 +1,13 @@
+import {
+  withOriginFlag
+} from "./effect-origin.js"
+
 //Return an effect item based on origin
 export const _getSRStatusEffect = async function(origin, value) {
+  return withOriginFlag(buildSRStatusEffect(origin, value))
+}
+
+const buildSRStatusEffect = function(origin, value) {
   switch (origin){
     case "dead": 
       return {

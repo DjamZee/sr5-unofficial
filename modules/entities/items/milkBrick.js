@@ -1,3 +1,6 @@
+import {
+  effectOrigin
+} from "../../system/effect-origin.js"
 // Brick of milk (No Future p. 154): a complex action that removes the Nausea of CS / tear gas or Pepper
 // Punch, and the Disorientation of CS / tear gas only. The stun damage already taken stays.
 
@@ -42,7 +45,7 @@ export function milkBrickPlan(effects, statuses){
   if (goneTypes.includes("toxinEffectNausea") && !keptTypes.has("toxinEffectParalysis")) goneTypes.push("noAction")
   let statusIds = statuses.filter(s => goneTypes.includes(s.origin)).map(s => s.id)
   let removed = [...removedTypes]
-  if (goneTypes.includes("noAction") && statuses.some(s => s.origin === "noAction")) removed.push("noAction")
+  if (goneTypes.includes("noAction") && statuses.some(s => effectOrigin(s) === "noAction")) removed.push("noAction")
   return {
     itemIds: items.map(e => e.id), statusIds, removed
   }
@@ -67,7 +70,7 @@ export async function soothe(actor){
       id: i.id, type: i.system.type, toxinType: i.getFlag?.("sr5", "toxinType")
     })),
     actor.effects.map(e => ({
-      id: e.id, origin: e.origin
+      id: e.id, origin: effectOrigin(e)
     })))
   if (!plan.itemIds.length) {
     ui.notifications.info(game.i18n.format("SR5.MilkBrickNothing", {

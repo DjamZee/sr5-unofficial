@@ -1,3 +1,6 @@
+import {
+  effectOrigin
+} from "./effect-origin.js"
 
 import {
   SR5_EntityHelpers 
@@ -158,7 +161,7 @@ export class SR5_EffectArea {
   //two jammers on one target, the one that stops must not hide the other.
   static async removeJammedEffect(actor, jammedItem){
     let otherJammer = actor.items.find(i => i.id !== jammedItem.id && i.system.type === "signalJammed")
-    let icons = actor.effects.filter(i => i.origin === "signalJammed")
+    let icons = actor.effects.filter(i => effectOrigin(i) === "signalJammed")
     await actor.deleteEmbeddedDocuments("Item", [jammedItem.id])
     if (icons.length && (!otherJammer || icons.length > 1)) await actor.deleteEmbeddedDocuments("ActiveEffect", [icons[0].id])
   }

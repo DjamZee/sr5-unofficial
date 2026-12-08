@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "../system/effect-origin.js"
+import {
   electronicAddedToVintage
 } from '../entities/items/weaponTraits.js'
 import {
@@ -245,7 +248,7 @@ export async function sr5HookDeleteItem(item, _options, userId) {
       // The "Signal jamming" status goes with its item, however the item was deleted (the sheet's stop button
       // or the item list). Only the user who deleted it does it, so no two clients delete the same status.
       if (userId === game.user?.id && item.parent){
-        let status = item.parent.effects.find(e => e.origin === "signalJam")
+        let status = item.parent.effects.find(e => effectOrigin(e) === "signalJam")
         if (status) await item.parent.deleteEmbeddedDocuments("ActiveEffect", [status.id])
       }
     }
@@ -262,7 +265,7 @@ export async function sr5HookDeleteItem(item, _options, userId) {
       //the user who deleted it, so no two clients delete the same status
       const status = vehicleStatusToRemove(item, actor?.items)
       if (status && userId === game.user?.id && actor?.documentName === "Actor"){
-        const effect = actor.effects.find(e => e.origin === status || e.statuses?.has?.(status))
+        const effect = actor.effects.find(e => effectOrigin(e) === status || e.statuses?.has?.(status))
         if (effect) await actor.deleteEmbeddedDocuments("ActiveEffect", [effect.id])
       }
     }

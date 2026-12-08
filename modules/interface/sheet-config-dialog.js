@@ -2,8 +2,11 @@ import {
   BLOCK_REGISTRY, BLOCK_SIZE, BLOCK_MIN_COLUMNS, TAB_ICONS
 } from './block-registry.js'
 import {
-  getDefaultLayout, layoutLabel
+  layoutLabel
 } from './default-layout.js'
+import {
+  getNatureLayout
+} from './nature-layout.js'
 
 /**
  * Sheet customization dialog — panel-first architecture.
@@ -114,7 +117,7 @@ export class SR5SheetConfigDialog extends foundry.applications.api.HandlebarsApp
     }
     const draft = (prefs.customLayout?.panels?.length) ?
       foundry.utils.deepClone(prefs.customLayout) :
-      getDefaultLayout(this.actor.sheet?.constructor?.name ?? 'SR5ActorSheet')
+      getNatureLayout(this.actor.sheet?.constructor?.name ?? 'SR5ActorSheet', this.actor)
     for (const panel of (draft.panels ?? [])) {
       for (const tab of (panel.tabs ?? [])) {
         for (const block of (tab.blocks ?? [])) {
@@ -874,7 +877,7 @@ export class SR5SheetConfigDialog extends foundry.applications.api.HandlebarsApp
       content: `<p>${game.i18n.localize("SR5.SheetConfig.UI.ConfirmResetDefaults")}</p>`,
     })
     if (!yes) return
-    this._draft = getDefaultLayout(this.actor.sheet?.constructor?.name ?? 'SR5ActorSheet')
+    this._draft = getNatureLayout(this.actor.sheet?.constructor?.name ?? 'SR5ActorSheet', this.actor)
     this.render()
   }
 

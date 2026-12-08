@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "../../system/effect-origin.js"
+import {
   SR5_EntityHelpers
 } from "../helpers.js"
 import {
@@ -321,7 +324,7 @@ export class SR5_CharacterInitiativeUtility {
       'system': actorData 
     })
     //check if previous effect is on
-    let previousInitiativeEffect = actor.effects.find(effect => effect.origin === "initiativeMode")
+    let previousInitiativeEffect = actor.effects.find(effect => effectOrigin(effect) === "initiativeMode")
     //generate effect
     let initiativeEffect
     if (initiative !== "physicalInit") initiativeEffect = await _getSRStatusEffect(initiative)

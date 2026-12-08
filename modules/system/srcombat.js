@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "./effect-origin.js"
+import {
   initiativeRemindersFor, initiativeCardLine
 } from "./house-rule-hooks.js"
 import {
@@ -1279,7 +1282,7 @@ export class SR5Combat extends Combat {
     for (let amplified of amplifiedEnds) await SR5Combat.endNaniteAmplification(actor, combatant, amplified)
 
     //Remove full defense effect
-    if (actor.effects.find(e => e.origin === "fullDefense")){
+    if (actor.effects.find(e => effectOrigin(e) === "fullDefense")){
       await SR5_EntityHelpers.deleteEffectOnActor(actor, "fullDefense")
       ui.notifications.info(`${combatant.name} ${game.i18n.localize("SR5.INFO_FullDefenseEnd")}`)
     }

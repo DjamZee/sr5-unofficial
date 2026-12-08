@@ -9,8 +9,8 @@ import {
   BLOCK_REGISTRY, BLOCK_SIZE, TAB_ICONS
 } from './block-registry.js'
 import {
-  getDefaultLayout
-} from './default-layout.js'
+  getNatureLayout
+} from './nature-layout.js'
 import {
   buildLayout
 } from './layout-builder.js'
@@ -32,13 +32,14 @@ const ACTOR_REGISTRY = {
  *
  * @param {string} actorType – sheet class name (SR5ActorSheet, SR5GruntSheet, etc.)
  * @param {object} prefs     – actor.system.sheetPreferences
+ * @param {object} [actor]   – without a custom layout, the default one hides what its nature does not use
  * @returns {{ panels: Array }}  Layout ready for template consumption
  */
 export function computeLayout(actorType, prefs = {
-}) {
+}, actor = null) {
   const source = (prefs.customLayout?.panels?.length) ?
     prefs.customLayout :
-    getDefaultLayout(actorType)
+    getNatureLayout(actorType, actor)
 
   return buildLayout(source, ACTOR_REGISTRY)
 }

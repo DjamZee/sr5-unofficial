@@ -369,6 +369,9 @@ import {
   agilityZeroStatusEffect
 } from "../system/agility-zero.js"
 import {
+  withOriginFlag, registerEffectOriginHooks
+} from "../system/effect-origin.js"
+import {
   convertMentorQualities, revertMentorConversion
 } from "../entities/items/mentor-conversion.js"
 import {
@@ -447,6 +450,10 @@ export async function sr5HookInit() {
   CONFIG.statusEffects.push(runningStatusEffect)
   //Agility brought to 0 (séance H, H8): "immobilized", laid and taken off by the active gamemaster (system/agility-zero.js)
   CONFIG.statusEffects.push(agilityZeroStatusEffect)
+  //Every status carries its mark in flags.sr5.origin too: Foundry V14 drops a free text origin (system/effect-origin.js)
+  for (const status of CONFIG.statusEffects) withOriginFlag(status)
+  //And every effect created or imported afterwards, embedded ones included
+  registerEffectOriginHooks()
   registerRunningMovementActions(CONFIG.Token.movement)
   CONFIG.Token.rulerClass = createRunningTokenRuler(CONFIG.Token.rulerClass)
   sr5ExtendJournalHeadingLevels()
@@ -639,7 +646,9 @@ export async function sr5HookInit() {
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Scene, "SR5", SR5SceneConfig, {
     makeDefault: true
   })
-  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.MeasuredTemplateDocument, "SR5", SR5MeasuredTemplateConfig, {
+  //Foundry V14 turns templates into Regions and refuses a sheet for MeasuredTemplateDocument: registering it there
+  //throws and stops the rest of init (Gaëlle's V14 survey, 08/12). Their bridge to the Regions is V14 work
+  if ((game.release?.generation ?? 13) < 14) foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.MeasuredTemplateDocument, "SR5", SR5MeasuredTemplateConfig, {
     makeDefault: true
   })
 

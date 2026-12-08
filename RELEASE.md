@@ -22,6 +22,7 @@ Ce document décrit comment sort une version de **Shadowrun 5 (unofficial)** sur
 | 1.1.6 | `13.2.6` | `v13.2.6` |
 | 1.1.7 | `13.2.7` | `v13.2.7` |
 | 1.1.8 | `13.2.8` | `v13.2.8` |
+| 1.1.9 | `13.2.9` | `v13.2.9` |
 
 Le premier nombre de la version technique suit la version majeure de Foundry visée (13 pour Foundry V13). Une
 version corrective (1.0.x) fait monter le dernier nombre ; une version qui ajoute des fonctionnalités (1.x) fait
@@ -33,6 +34,10 @@ monter le deuxième. L'étiquette porte un `v` devant.
   jamais ; c'est l'adresse que les MJ collent dans Foundry et que Foundry relit pour proposer les mises à jour.
 - `download` : `https://github.com/DjamZee/sr5-unofficial/releases/download/v<version>/sr5.zip` — change à chaque
   version.
+- **Adresse V13 fixe** : `https://github.com/DjamZee/sr5-unofficial/releases/download/v13.2.9/system.json` — le
+  `system.json` attaché à la release `v13.2.9` (1.1.9, dernière version pour Foundry V13). Elle sert toujours la 13.2.9 :
+  c'est l'adresse à donner aux tables qui restent en V13. Les versions pour Foundry V14 devront porter
+  `compatibility.minimum` à `14`, pour qu'un Foundry V13 ne les installe pas par `latest`.
 
 `releases/latest` ignore les prereleases : **une version publique ne se publie jamais en prerelease**, sinon le
 manifeste de tous les MJ répondrait 404.
@@ -75,7 +80,7 @@ How a version of **Shadowrun 5 (unofficial)** is released on
 
 Displayed 1.0 = technical version `13.1.0` (`system.json`, `package.json`) = Git tag `v13.1.0`; 1.0.1 = `13.1.1` =
 `v13.1.1`; 1.0.2 = `13.1.2` = `v13.1.2`; 1.0.3 = `13.1.3` = `v13.1.3`; 1.1 = `13.2.0` = `v13.2.0`; 1.1.1 = `13.2.1` =
-`v13.2.1`; 1.1.2 = `13.2.2` = `v13.2.2`; 1.1.3 = `13.2.3` = `v13.2.3`; 1.1.4 = `13.2.4` = `v13.2.4`; 1.1.5 = `13.2.5` = `v13.2.5`; 1.1.6 = `13.2.6` = `v13.2.6`; 1.1.7 = `13.2.7` = `v13.2.7`; 1.1.8 = `13.2.8` = `v13.2.8`. The first number
+`v13.2.1`; 1.1.2 = `13.2.2` = `v13.2.2`; 1.1.3 = `13.2.3` = `v13.2.3`; 1.1.4 = `13.2.4` = `v13.2.4`; 1.1.5 = `13.2.5` = `v13.2.5`; 1.1.6 = `13.2.6` = `v13.2.6`; 1.1.7 = `13.2.7` = `v13.2.7`; 1.1.8 = `13.2.8` = `v13.2.8`; 1.1.9 = `13.2.9` = `v13.2.9`. The first number
 follows the Foundry major
 version (13). A fix release bumps the last number, a feature release the middle one.
 
@@ -83,6 +88,9 @@ version (13). A fix release bumps the last number, a feature release the middle 
 
 - `manifest`: `https://github.com/DjamZee/sr5-unofficial/releases/latest/download/system.json` — never changes.
 - `download`: `https://github.com/DjamZee/sr5-unofficial/releases/download/v<version>/sr5.zip` — per version.
+- **Fixed V13 address**: `https://github.com/DjamZee/sr5-unofficial/releases/download/v13.2.9/system.json` — the
+  `system.json` attached to the `v13.2.9` release (1.1.9, last version for Foundry V13); always serves 13.2.9, for
+  tables staying on V13. Foundry V14 versions must set `compatibility.minimum` to `14`.
 
 `releases/latest` ignores pre-releases: **a public version is never published as a pre-release.**
 

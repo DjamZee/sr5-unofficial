@@ -35,7 +35,9 @@ export default class SR5SceneConfig extends foundry.applications.sheets.SceneCon
     }
   })()
 
+  //The core's other tab groups are kept as they are: "ambience" in V13, which Foundry V14 no longer has
   static TABS = {
+    ...foundry.applications.sheets.SceneConfig.TABS,
     sheet: {
       tabs: [
         ...foundry.applications.sheets.SceneConfig.TABS.sheet.tabs,
@@ -51,8 +53,7 @@ export default class SR5SceneConfig extends foundry.applications.sheets.SceneCon
       ],
       initial: "basics",
       labelPrefix: "SCENE.TABS.SHEET"
-    },
-    ambience: foundry.applications.sheets.SceneConfig.TABS.ambience
+    }
   }
 
   async _preparePartContext(partId, context, options) {

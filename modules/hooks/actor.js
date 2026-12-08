@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "../system/effect-origin.js"
+import {
   SR5_CharacterUtility
 } from "../entities/actors/utilityActor.js"
 import {
@@ -60,7 +63,7 @@ export async function sr5HookCreateActor(actor) {
 export async function homunculusLeavesAstral(actor, data, userId){
   if (actor.type !== "actorSpirit" || data.system?.type === undefined || userId !== game.user?.id || !game.user.isGM) return
   if (SR5_SpiritTypes.baseType(actor.system.type) !== "homunculus") return
-  const initiativeEffect = actor.effects.find(e => e.origin === "initiativeMode")
+  const initiativeEffect = actor.effects.find(e => effectOrigin(e) === "initiativeMode")
   if (actor._source?.system?.initiatives?.astralInit?.isActive) await actor.update({
     "system.initiatives.astralInit.isActive": false, "system.initiatives.physicalInit.isActive": true,
   })

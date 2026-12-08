@@ -1,6 +1,12 @@
 import {
+  effectOrigin
+} from "../../system/effect-origin.js"
+import {
   SR5
 } from "../../config.js"
+import {
+  migrateScriptLayout
+} from "../../interface/nature-layout.js"
 import {
   SR5_Toxins
 } from "../items/toxins.js"
@@ -159,6 +165,8 @@ export class SR5Actor extends Actor {
     migrateLegacyImages(source)
     migrateLegacyDescription(source?.system)
     migrateLocksmithLimit(source)
+    //The layout written by the « panneaux-fiches » script of the modules goes back to the layout by nature (interface/nature-layout.js)
+    migrateScriptLayout(source)
     return super.migrateData(source)
   }
 
@@ -514,7 +522,7 @@ export class SR5Actor extends Actor {
   get temporaryEffects() {
     const effects = super.temporaryEffects
     if (!this.isToken || this.system?.visions?.astral?.isActive) return effects
-    return effects.filter(e => e.origin !== "astralVision")
+    return effects.filter(e => effectOrigin(e) !== "astralVision")
   }
 
   prepareData() {

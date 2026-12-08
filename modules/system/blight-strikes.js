@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "./effect-origin.js"
+import {
   SR5_Toxins
 } from "../entities/items/toxins.js"
 import {
@@ -72,7 +75,7 @@ export async function blightStrikes(actor) {
     //Out of astral projection: the status of the astral initiative goes too, as switchToInitiative does it for the
     //physical initiative (no action spent), or the body stays hidden to ordinary sight (Victoire's review)
     if (leavesProjection) {
-      const status = actor.effects?.filter(e => e.origin === "initiativeMode").map(e => e.id) ?? []
+      const status = actor.effects?.filter(e => effectOrigin(e) === "initiativeMode").map(e => e.id) ?? []
       if (status.length) await actor.deleteEmbeddedDocuments("ActiveEffect", status)
     }
     names.push(game.i18n.localize("SR5.AstralPerception"))

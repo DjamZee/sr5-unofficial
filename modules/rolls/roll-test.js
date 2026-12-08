@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "../system/effect-origin.js"
+import {
   refuseByRule, ruleLockBinds
 } from "../system/rule-locks.js"
 import {
@@ -485,7 +488,7 @@ export class SR5_RollTest {
     let fullDefense = dialogData.dicePool.modifiers.some(m => m.type === "fullDefense")
     if (!fullDefense && dialogData.combat.activeDefenseSelected === "none") return
     let initModifier = 0
-    if (fullDefense && !actor.effects.find(e => e.origin === "fullDefense")){
+    if (fullDefense && !actor.effects.find(e => effectOrigin(e) === "fullDefense")){
       initModifier += -10
       SR5_CombatHelpers.applyFullDefenseEffect(actor)
     }

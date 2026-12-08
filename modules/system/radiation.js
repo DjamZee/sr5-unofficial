@@ -1,3 +1,6 @@
+import {
+  effectOrigin
+} from "./effect-origin.js"
 // Radiation zones (Run & Gun p. 164-165): a pollution whose harm grows with the time spent in it.
 // Light and Moderate: Nausea as a toxin whose Power rises with time (R&G p. 164-165). Severe, Extreme and Deadly
 // give no figures: they follow the Environment fatigue of SR5 p. 174 (1S, 2S, 3S… every interval), plus the
@@ -458,7 +461,7 @@ export async function removeRadiationNausea(actor){
   if (!mine.length) return
   await actor.deleteEmbeddedDocuments("Item", mine)
   if (actor.items.some(i => i.system.type === "toxinEffectNausea")) return
-  const states = actor.effects.filter(e => e.origin === "toxinEffectNausea").map(e => e.id)
+  const states = actor.effects.filter(e => effectOrigin(e) === "toxinEffectNausea").map(e => e.id)
   if (states.length) await actor.deleteEmbeddedDocuments("ActiveEffect", states)
 }
 

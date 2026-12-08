@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "../../system/effect-origin.js"
+import {
   withoutShadowedMegapack
 } from "../../system/megapack.js"
 import {
@@ -489,7 +492,7 @@ export class SR5_ActorHelper {
     await actor.createEmbeddedDocuments('ActiveEffect', [effect])
     //A grunt knocked out then finished off was both Unconscious and Dead: the knockout laid by the damage goes,
     //never one the GM set by hand (same filter as clearDamageKnockout)
-    let knockouts = actor.effects.filter(e => e.origin === "unconscious" && e.statuses.has("unconscious")).map(e => e.id)
+    let knockouts = actor.effects.filter(e => effectOrigin(e) === "unconscious" && e.statuses.has("unconscious")).map(e => e.id)
     if (knockouts.length) await actor.deleteEmbeddedDocuments('ActiveEffect', knockouts)
     ui.notifications.info(`${SR5_EntityHelpers.displayName(actor)}${game.i18n.localize("SR5.Colons")} ${game.i18n.localize("SR5.INFO_DamageActorDead")}`)
     await SR5_ActorHelper.dropSpoilsOnDeath(actor)
@@ -569,7 +572,7 @@ export class SR5_ActorHelper {
     let monitors = actor.system.conditionMonitors
     let knockoutMonitors = monitors.physical ? ["physical", "stun"] : ["condition"]
     if (knockoutMonitors.some(key => monitors[key] && monitors[key].actual.value >= monitors[key].value)) return
-    let knockouts = actor.effects.filter(e => e.origin === "unconscious" && e.statuses.has("unconscious")).map(e => e.id)
+    let knockouts = actor.effects.filter(e => effectOrigin(e) === "unconscious" && e.statuses.has("unconscious")).map(e => e.id)
     if (!knockouts.length) return
     await actor.deleteEmbeddedDocuments('ActiveEffect', knockouts)
   }
@@ -2833,6 +2836,7 @@ export class SR5_ActorHelper {
       statuses: ["unconscious"],
       flags: {
         sr5: {
+          origin: "petrification",
           petrification: {
             effectIds: petrified
           }
@@ -2858,13 +2862,13 @@ export class SR5_ActorHelper {
         toxinEffects = toxinEffects.concat(effects)
         //Nausea Status Effect
         if (key === "nausea"){
-          isStatusEffectOn = actor.effects.find(e => e.origin === "toxinEffectNausea")
+          isStatusEffectOn = actor.effects.find(e => effectOrigin(e) === "toxinEffectNausea")
           if (!isStatusEffectOn){
             status = await _getSRStatusEffect("toxinEffectNausea")
             statusEffects = statusEffects.concat(status)
           }
           if (data.damage.value > actor.system.attributes.willpower.augmented.value){
-            isStatusEffectOn = actor.effects.find(e => e.origin === "noAction") || statusEffects.find(s => s.origin === "noAction")
+            isStatusEffectOn = actor.effects.find(e => effectOrigin(e) === "noAction") || statusEffects.find(s => effectOrigin(s) === "noAction")
             if (!isStatusEffectOn){
               status = await _getSRStatusEffect("noAction")
               statusEffects = statusEffects.concat(status)
@@ -2873,7 +2877,7 @@ export class SR5_ActorHelper {
         }
         //Disorientation Status Effect
         if (key === "disorientation"){
-          isStatusEffectOn = actor.effects.find(e => e.origin === "toxinEffectDisorientation")
+          isStatusEffectOn = actor.effects.find(e => effectOrigin(e) === "toxinEffectDisorientation")
           if (!isStatusEffectOn){
             status = await _getSRStatusEffect("toxinEffectDisorientation")
             statusEffects = statusEffects.concat(status)
@@ -2882,7 +2886,7 @@ export class SR5_ActorHelper {
         //Paralysis Status Effect
         if (key === "paralysis" && (data.damage.value > actor.system.attributes.reaction.augmented.value)){
           //Nausea may already have queued it in this same pass: one "cannot act" status, not two
-          let isStatusEffectOn = actor.effects.find(e => e.origin === "noAction") || statusEffects.find(s => s.origin === "noAction")
+          let isStatusEffectOn = actor.effects.find(e => effectOrigin(e) === "noAction") || statusEffects.find(s => effectOrigin(s) === "noAction")
           if (!isStatusEffectOn){
             status = await _getSRStatusEffect("noAction")
             statusEffects = statusEffects.concat(status)
@@ -2890,7 +2894,7 @@ export class SR5_ActorHelper {
         }
         //Agony Status Effect
         if (key === "agony" && (data.damage.value > actor.system.attributes.willpower.augmented.value)){
-          let isStatusEffectOn = actor.effects.find(e => e.origin === "toxinEffectAgony")
+          let isStatusEffectOn = actor.effects.find(e => effectOrigin(e) === "toxinEffectAgony")
           if (!isStatusEffectOn){
             status = await _getSRStatusEffect("toxinEffectAgony")
             statusEffects = statusEffects.concat(status)
@@ -2898,7 +2902,7 @@ export class SR5_ActorHelper {
         }
         //Arcane Inhibitor Status Effect
         if (key === "arcaneInhibitor"){					
-          let isStatusEffectOn = actor.effects.find(e => e.origin === "toxinEffectArcaneInhibitor")
+          let isStatusEffectOn = actor.effects.find(e => effectOrigin(e) === "toxinEffectArcaneInhibitor")
           if (!isStatusEffectOn){
             status = await _getSRStatusEffect("toxinEffectArcaneInhibitor")
             statusEffects = statusEffects.concat(status)
@@ -3158,7 +3162,7 @@ export class SR5_ActorHelper {
       if (key.name === "buckled" || key.name === "knockdown") continue
       cSEffects = cSEffects.concat(effects)
 
-      if (!actor.effects.find(e => e.origin === key.name)){
+      if (!actor.effects.find(e => effectOrigin(e) === key.name)){
         status = await _getSRStatusEffect(key.name)
         statusEffects = statusEffects.concat(status)
         ui.notifications.info(`${SR5_EntityHelpers.displayName(actor)}${game.i18n.localize("SR5.Colons")} ${status.label} ${game.i18n.localize("SR5.Applied")}.`)
@@ -3166,7 +3170,7 @@ export class SR5_ActorHelper {
     }
 	
     if (weakSideEffect){
-      if (!actor.effects.find(e => e.origin === "weakSide") && (!statusEffects.find(s => s.origin === "weakSide")) ){
+      if (!actor.effects.find(e => effectOrigin(e) === "weakSide") && (!statusEffects.find(s => effectOrigin(s) === "weakSide")) ){
         status = await _getSRStatusEffect("weakSide")
         statusEffects = statusEffects.concat(status)
         ui.notifications.info(`${SR5_EntityHelpers.displayName(actor)}${game.i18n.localize("SR5.Colons")} ${status.label} ${game.i18n.localize("SR5.Applied")}.`)

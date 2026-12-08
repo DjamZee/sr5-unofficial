@@ -1,4 +1,7 @@
 import {
+  effectOrigin
+} from "../system/effect-origin.js"
+import {
   findAmmoTypeBySlug
 } from "../system/ammo-types.js"
 import {
@@ -533,12 +536,45 @@ export class SR5_EntityHelpers {
       if (defaults[key] !== undefined) tokenDocument.sight[key] = defaults[key]
     }
     //Only the vision in use keeps its detection mode
-    const visionDetections = Object.values(SR5_VISION_DETECTION_MODES)
-    tokenDocument.detectionModes = (tokenDocument.detectionModes ?? []).filter(d => !visionDetections.includes(d.id))
-    if (SR5_VISION_DETECTION_MODES[vision]) tokenDocument.detectionModes.push({
-      id: SR5_VISION_DETECTION_MODES[vision], enabled: true, range
-    })
+    tokenDocument.detectionModes = this.withVisionDetectionMode(tokenDocument.detectionModes, SR5_VISION_DETECTION_MODES[vision], range)
     return tokenDocument
+  }
+
+  //A token's detection modes with only the one of the vision in use among the system's vision modes. Foundry V13 keeps
+  //them in an array of {id, enabled, range}, Foundry V14 in an object keyed by id ({basicSight: {enabled, range}}): the
+  //result has the shape it was given. In the object, a key cannot be dropped by an update, so the vision modes not in
+  //use are switched off instead of removed.
+  static withVisionDetectionMode(detectionModes, id, range){
+    const visionDetections = Object.values(SR5_VISION_DETECTION_MODES)
+    if (detectionModes == null || Array.isArray(detectionModes)) {
+      const modes = (detectionModes ?? []).filter(d => !visionDetections.includes(d.id))
+      if (id) modes.push({
+        id, enabled: true, range
+      })
+      return modes
+    }
+    const modes = {
+      ...detectionModes
+    }
+    for (const key of visionDetections) {
+      if (key !== id && modes[key]) modes[key] = {
+        ...modes[key], enabled: false
+      }
+    }
+    if (id) modes[id] = {
+      ...(modes[id] ?? {
+      }), enabled: true, range
+    }
+    return modes
+  }
+
+  //A token's detection modes as a list of {id, enabled, range}, from the array of V13 or the object of V14
+  static detectionModeList(detectionModes){
+    if (Array.isArray(detectionModes)) return detectionModes
+    if (!detectionModes || typeof detectionModes !== "object") return []
+    return Object.entries(detectionModes).map(([id, mode]) => ({
+      ...mode, id
+    }))
   }
 
   //Tokens placed before the vision ranges were converted carry the setting's value in meters as if it were
@@ -561,8 +597,11 @@ export class SR5_EntityHelpers {
       }
       if (token.sight.range === meters) update["sight.range"] = range
       const detectionModes = token.detectionModes ?? []
-      if (detectionModes.some(d => d.id === SR5_VISION_DETECTION_MODES[vision] && d.range === meters)) {
-        update.detectionModes = detectionModes.map(d => (d.id === SR5_VISION_DETECTION_MODES[vision] && d.range === meters ? {
+      const detectionId = SR5_VISION_DETECTION_MODES[vision]
+      if (this.detectionModeList(detectionModes).some(d => d.id === detectionId && d.range === meters)) {
+        //V14 keeps them in an object keyed by id: only the range of that mode is written
+        if (!Array.isArray(detectionModes)) update[`detectionModes.${detectionId}.range`] = range
+        else update.detectionModes = detectionModes.map(d => (d.id === detectionId && d.range === meters ? {
           ...d, range
         } : d))
       }
@@ -575,7 +614,7 @@ export class SR5_EntityHelpers {
 
   //Add Effect to actor
   static async addEffectToActor(actor, effect){
-    let hasEffect = actor.effects.find(e => e.origin === effect)
+    let hasEffect = actor.effects.find(e => effectOrigin(e) === effect)
     if (hasEffect) return SR5_SystemHelpers.srLog(3, `Effect "${effect}" already on`)
     let effectToAdd = await _getSRStatusEffect(effect)
     await actor.createEmbeddedDocuments('ActiveEffect', [effectToAdd])
@@ -583,7 +622,7 @@ export class SR5_EntityHelpers {
 
   //Delete Effect on actor
   static async deleteEffectOnActor(actor, effect){
-    let effectToRemove = actor.effects.find(e => e.origin === effect)
+    let effectToRemove = actor.effects.find(e => effectOrigin(e) === effect)
     if (effectToRemove) await actor.deleteEmbeddedDocuments('ActiveEffect', [effectToRemove.id])
     else SR5_SystemHelpers.srLog(3, `No effect "${effect}" to delete`)
   }
