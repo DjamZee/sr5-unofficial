@@ -40,6 +40,9 @@ import {
   sr5HookCreateToken, sr5HookUpdateToken, sr5HookPreDeleteToken, sr5HookDeleteToken 
 } from './hooks/token.js'
 import {
+  SR5VehiclePassengers
+} from './system/vehicle-passengers.js'
+import {
   onMoveToken, clearRunning
 } from './system/running.js'
 import {
@@ -121,7 +124,7 @@ import {
   sr5HookDeleteActiveEffect, sr5HookCreateActiveEffect 
 } from './hooks/active-effect.js'
 import {
-  sr5HookCanvasReady, sr5HookCanvasReadyAreaEffects, sr5HookCanvasReadyVisionRanges, sr5HookDrawMeasuredTemplate, sr5HookDeleteMeasuredTemplate, sr5HookUpdateMeasuredTemplate, sr5HookCreateMeasuredTemplate, sr5HookUpdateScene, sr5HookUpdateSceneLeavingCanvas, sr5HookDeleteScene 
+  sr5HookCanvasReady, sr5HookCanvasReadyAreaEffects, sr5HookCanvasReadyVisionRanges, sr5HookDrawMeasuredTemplate, sr5HookDeleteMeasuredTemplate, sr5HookUpdateMeasuredTemplate, sr5HookCreateMeasuredTemplate, sr5HookCreateRegion, sr5HookDrawRegion, sr5HookUpdateRegion, sr5HookDeleteRegion, sr5HookUpdateScene, sr5HookUpdateSceneLeavingCanvas, sr5HookDeleteScene 
 } from './hooks/canvas.js'
 import {
   sr5HookRenderCompendium, sr5HookRenderCompendiumDirectory, sr5HookCompendiumDocumentChanged
@@ -209,6 +212,10 @@ import {
 import {
   onDroneSlavedChange
 } from './system/slave-sync.js'
+import {
+  sr5HookPreCreateTokenPrimeDelta, sr5HookCanvasReadyPrimeDeltas, sr5HookUpdateTokenPrimeDelta,
+  sr5HookPreCreateScenePrimeDeltas, sr5HookReadyPrimeDeltas, sr5HookUserConnectedPrimeDeltas
+} from './system/delta-priming.js'
 
 /* -------------------------------------------- */
 /*  Foundry VTT Initialization                  */
@@ -227,6 +234,13 @@ Hooks.on('updateToken', sr5HookUpdateTokenOverwatch)
 Hooks.on('preUpdateToken', sr5HookPreUpdateTokenOverwatch)
 Hooks.on('preUpdateActorDelta', sr5HookPreUpdateActorDeltaOverwatch)
 Hooks.on('canvasReady', sr5HookCanvasReady)
+// Foundry 14.371's server loses the first write to a bare delta of an unlinked token: none is left bare (delta-priming.js)
+Hooks.on('preCreateToken', sr5HookPreCreateTokenPrimeDelta)
+Hooks.on('updateToken', (...args) => sr5HookUpdateTokenPrimeDelta(...args).catch(e => console.error("SR5 | amorçage", e)))
+Hooks.on('preCreateScene', sr5HookPreCreateScenePrimeDeltas)
+Hooks.once('ready', () => sr5HookReadyPrimeDeltas().catch(e => console.error("SR5 | amorçage", e)))
+Hooks.on('userConnected', () => sr5HookUserConnectedPrimeDeltas().catch(e => console.error("SR5 | amorçage", e)))
+Hooks.on('canvasReady', canvas => sr5HookCanvasReadyPrimeDeltas(canvas).catch(e => console.error("SR5 | amorçage", e)))
 Hooks.once('renderChatLog', sr5HookRenderChatLog)
 Hooks.on('renderChatLog', sr5PlaceChatJumpToBottom)
 Hooks.on('renderChatInput', sr5PlaceChatJumpToBottom)
@@ -259,6 +273,12 @@ Hooks.on('createToken', sr5HookCreateToken)
 Hooks.on('updateToken', sr5HookUpdateToken)
 Hooks.on('preDeleteToken', sr5HookPreDeleteToken)
 Hooks.on('deleteToken', sr5HookDeleteToken)
+//Passengers of a vehicle (replaces Token Attacher): they follow it when it moves or turns (system/vehicle-passengers.js)
+Hooks.on('moveToken', (...args) => SR5VehiclePassengers.onMoveToken(...args))
+Hooks.on('updateToken', (...args) => SR5VehiclePassengers.onUpdateToken(...args))
+//A token pasted or brought to another scene starts on foot: synchronous, before it is created
+Hooks.on('preCreateToken', tokenDocument => SR5VehiclePassengers.onPreCreateToken(tokenDocument))
+Hooks.on('deleteToken', (...args) => SR5VehiclePassengers.onDeleteToken(...args))
 //Slaving (lot R5): the box "Appareil asservi" of a deployed drone puts its vehicle in the rigger's PAN list, or takes it out
 Hooks.on('updateActor', (...args) => onDroneSlavedChange(...args).catch(e => console.error(e)))
 Hooks.on('createCombatant', sr5HookCreateCombatant)
@@ -334,6 +354,11 @@ Hooks.on('drawMeasuredTemplate', sr5HookDrawMeasuredTemplate)
 Hooks.on('deleteMeasuredTemplate', sr5HookDeleteMeasuredTemplate)
 Hooks.on('createMeasuredTemplate', sr5HookCreateMeasuredTemplate)
 Hooks.on('updateMeasuredTemplate', sr5HookUpdateMeasuredTemplate)
+//Foundry V14: the templates are Regions, and only these hooks are called (region-template-bridge.js)
+Hooks.on('drawRegion', sr5HookDrawRegion)
+Hooks.on('deleteRegion', sr5HookDeleteRegion)
+Hooks.on('createRegion', sr5HookCreateRegion)
+Hooks.on('updateRegion', sr5HookUpdateRegion)
 //First: the two after it read the scenes without the one Foundry is removing from the canvas
 Hooks.on('updateScene', sr5HookUpdateSceneLeavingCanvas)
 Hooks.on('updateScene', sr5HookUpdateScene)

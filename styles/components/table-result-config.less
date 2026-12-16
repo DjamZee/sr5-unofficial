@@ -8,6 +8,12 @@
   .window-content.standard-form {
     padding: 10px 14px !important;
     gap: 6px !important;
+
+    // V14 : la barre d'onglets d'une table (après l'en-tête) d'un bord à l'autre, malgré la marge ci-dessus ;
+    // window.less a remis ses marges à 0 pour les fenêtres sans marge intérieure
+    nav.tabs.sheet-tabs.top-tabs {
+      margin-inline: -14px !important;
+    }
   }
 
   .form-group {

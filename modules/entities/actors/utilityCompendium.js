@@ -471,7 +471,7 @@ export class SR5_CompendiumUtility extends Actor {
       },
       content: `<p>${game.i18n.localize("SR5.ChooseElementalAttack")}</p><div class="form-group"><select name="element">${options}</select></div>`,
       ok: {
-        label: game.i18n.localize("Confirm"), callback: (event, button) => button.form.elements.element.value
+        label: game.i18n.localize("COMMON.Confirm"), callback: (event, button) => button.form.elements.element.value
       },
       rejectClose: false,
     })

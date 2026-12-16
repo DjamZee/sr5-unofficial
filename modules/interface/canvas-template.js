@@ -217,13 +217,32 @@ export default class SR5Template extends foundry.canvas.placeables.MeasuredTempl
 	* @param {Event} event  Triggering event that ended the placement.
 	*/
   async _finishPlacement(event) {
-    this.layer._onDragLeftCancel(event)
+    // The listeners are removed first, whatever follows: in V14, the layer's _onDragLeftCancel throws on a right click
+    // (no clearPreviewContainer), which left them in place, and the next placement then created two Regions for one
+    // click (Lise#3196's review, 08/12)
     canvas.stage.off("mousemove", this.#events.move)
     canvas.stage.off("mousedown", this.#events.confirm)
     canvas.app.view.oncontextmenu = null
     canvas.app.view.onwheel = null
-    this.#initialLayer.activate()
-    await this.actorSheet?.maximize()
+    try {
+      if (typeof this.layer?._onDragLeftCancel === "function") this.layer._onDragLeftCancel(event)
+      else this.#clearPreview()
+    } catch (_err) {
+      this.#clearPreview()
+    }
+    try {
+      this.#initialLayer?.activate()
+    } finally {
+      await this.actorSheet?.maximize()
+    }
+  }
+
+  // The preview taken off the canvas by hand, when the layer could not do it
+  #clearPreview() {
+    if (this.parent) this.parent.removeChild(this)
+    if (!this.destroyed) this.destroy({
+      children: true
+    })
   }
 
   /* -------------------------------------------- */

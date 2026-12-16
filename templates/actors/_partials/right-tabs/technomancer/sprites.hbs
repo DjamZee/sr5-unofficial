@@ -23,7 +23,7 @@
 			<div class="col-5 deplie">
 				{{#if (missing system.type system.itemRating)}}
 				<p class="incomplete"
-					data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'ITEM.TypeSprite')}}">
+					data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'TYPES.Item.itemSprite')}}">
 					{{findTranslation 'spriteTypes'system.type}} ({{name}})</p>
 				{{else}}
 				<p>{{findTranslation 'spriteTypes' system.type}} ({{name}})</p>

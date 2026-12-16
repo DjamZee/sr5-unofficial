@@ -2,6 +2,9 @@ import {
   SR5 
 } from "../../config.js"
 import {
+  moveTemplate
+} from "../../system/region-template-bridge.js"
+import {
   SR5_Toxins
 } from "../../entities/items/toxins.js"
 import {
@@ -399,13 +402,10 @@ export class SR5_CombatHelpers {
     let fireAngle = SR5_CombatHelpers.fireAngle(shooter?.object?.center, template)
     let coordinate = SR5_CombatHelpers.scatterOffset(canvas.grid, directionRoll.total, SR5_SystemHelpers.convertMetersToSceneUnits(distanceRoll.total), fireAngle)
 
-    let newPosition = foundry.utils.duplicate(template)
-    newPosition.x += coordinate.x
-    newPosition.y += coordinate.y
-    
-    // Returns whether the scatter was applied, so the card only spends its button on a scatter that happened
+    // Returns whether the scatter was applied, so the card only spends its button on a scatter that happened.
+    // In V14 the template is a Region, moved by its shapes (region-template-bridge.js)
     try {
-      await template.update(newPosition)
+      await moveTemplate(template, coordinate.x, coordinate.y)
     } catch (err) {
       console.error(err)
       return false

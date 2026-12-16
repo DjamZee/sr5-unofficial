@@ -27,7 +27,7 @@
       button.icon,
       .inline-control {
         color: var(--sr-text-color-light) !important;
-        font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+        font-family: var(--font-awesome) !important;
         background: none !important;
         border: none !important;
         box-shadow: none !important;
@@ -89,7 +89,7 @@
 
         &::before {
           content: var(--fa) !important;
-          font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+          font-family: var(--font-awesome) !important;
           font-weight: 900 !important;
         }
       }
@@ -115,12 +115,12 @@
     /* Restore Font Awesome on icon elements */
     i.fas, i.far, i.fab, i.fa-solid, i.fa-regular, i.fa-brands,
     i[class*="fa-"] {
-      font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+      font-family: var(--font-awesome) !important;
     }
 
     /* Restore font on buttons and controls */
     button, .inline-control {
-      font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+      font-family: var(--font-awesome) !important;
     }
 
     /* Book title — dark header bar, no bottom border */
@@ -159,7 +159,7 @@
         position: sticky;
         top: 0;
         pointer-events: all;
-        font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+        font-family: var(--font-awesome) !important;
         background: color-mix(in srgb, var(--sr-text-color-light) 80%, transparent) !important;
         color: var(--sr-ui-border-color) !important;
         border: 1px solid var(--sr-ui-border-color) !important;
@@ -212,7 +212,7 @@
         text-transform: none;
 
         i {
-          font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+          font-family: var(--font-awesome) !important;
           color: var(--sr-ui-border-color) !important;
           margin-right: 2px;
           font-size: 0.85em;
@@ -272,7 +272,7 @@
         text-transform: none;
 
         i {
-          font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+          font-family: var(--font-awesome) !important;
           color: var(--sr-ui-border-color) !important;
           margin-right: 3px;
         }
@@ -491,7 +491,7 @@
 
         /* Icon-only labels (category, heading level): keep the icon font */
         &[class*="fa-"] {
-          font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free";
+          font-family: var(--font-awesome);
           font-weight: 900;
         }
       }
@@ -582,7 +582,7 @@
         }
 
         i {
-          font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+          font-family: var(--font-awesome) !important;
           color: inherit !important;
         }
 

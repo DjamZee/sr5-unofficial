@@ -1374,7 +1374,7 @@ export class ActorSheetSR5 extends foundry.applications.api.HandlebarsApplicatio
           title: `${game.i18n.localize('SR5.Delete')} '${item.name}'${game.i18n.localize('SR5.QuestionMark')}` 
         },
         content: "<h3>" + game.i18n.localize('SR5.DIALOG_Warning') + "</h3><p>" + game.i18n.format('SR5.DIALOG_WarningPermanentDelete', {
-          type: game.i18n.localize("ITEM.Type" + item.type.replace(/^\w/, c => c.toUpperCase())), actor: this.actor.name, itemName: item.name
+          type: game.i18n.localize(`TYPES.Item.${item.type}`), actor: this.actor.name, itemName: item.name
         }) + "</p>",
       })
       if (confirmed) {
@@ -2672,7 +2672,7 @@ export class ActorSheetSR5 extends foundry.applications.api.HandlebarsApplicatio
         },
         {
           action: "cancel",
-          label: game.i18n.localize("Cancel"),
+          label: game.i18n.localize("SR5.Cancel"),
           callback: () => ({
             action: "cancel" 
           }),

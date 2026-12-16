@@ -4,12 +4,12 @@
 
 *[English below](#english)*
 
-Une mise en œuvre **non officielle** de la cinquième édition du jeu de rôle Shadowrun pour Foundry VTT (V13), en
+Une mise en œuvre **non officielle** de la cinquième édition du jeu de rôle Shadowrun pour Foundry VTT (V14), en
 français et en anglais. Projet de fans, gratuit, **sans lien avec Catalyst Game Labs, The Topps Company ni Black Book
 Editions**.
 
 Il prolonge le système `sr5` créé par **Karmaroms** et **deurk** (avec Michel_Platinium), repris et poursuivi par DjamZ
-depuis 2026. Version actuelle : **1.1.9** (numéro technique 13.2.9 : le premier chiffre suit la version de Foundry).
+depuis 2026. Version actuelle : **1.2.0** (numéro technique 14.0.0 : le premier chiffre suit la version de Foundry).
 
 ## Ce que contient le système (et ce qu'il ne contient pas)
 
@@ -56,11 +56,11 @@ dont ils se sont inspirés ; à la communauté Ombres Portées v2 ; et aux joueu
 
 # Shadowrun 5 (unofficial) — system for Foundry VTT
 
-An **unofficial** implementation of the Shadowrun fifth edition roleplaying game for Foundry VTT (V13), in French and
+An **unofficial** implementation of the Shadowrun fifth edition roleplaying game for Foundry VTT (V14), in French and
 English. A free fan project, **not affiliated with Catalyst Game Labs, The Topps Company or Black Book Editions**.
 
 It carries on the `sr5` system created by **Karmaroms** and **deurk** (with Michel_Platinium), taken over by DjamZ in
-2026. Current version: **1.1.9** (technical number 13.2.9: the first digit follows the Foundry version).
+2026. Current version: **1.2.0** (technical number 14.0.0: the first digit follows the Foundry version).
 
 ## What the system holds (and what it does not)
 

@@ -32,7 +32,7 @@
 		<li class="item grid" data-item-id="{{_id}}" draggable="true">
 			<div class="col-5 deplie" data-helpTitle="{{localize 'SR5.HELP_MoreInfos'}}" data-helpMessage="{{localize 'SR5.HELP_MoreInfosMsg'}}">
 				{{#if (missing system.category system.range system.type system.duration system.drainValue)}}
-					<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'ITEM.TypeSort')}}">{{name}}</p>
+					<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'TYPES.Item.itemSpell')}}">{{name}}</p>
 				{{else}}
 					<p>{{name}}</p>
 				{{/if}}
@@ -172,7 +172,7 @@
 		<li class="item grid" data-item-id="{{_id}}" draggable="true">
 			<div class="col-5 deplie" data-helpTitle="{{localize 'SR5.HELP_MoreInfos'}}" data-helpMessage="{{localize 'SR5.HELP_MoreInfosMsg'}}">
 				{{#if (missing system.category system.range system.type system.duration system.drainValue)}}
-					<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'ITEM.TypeSort')}}">{{name}}</p>
+					<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'TYPES.Item.itemSpell')}}">{{name}}</p>
 				{{else}}
 					<p>{{name}}</p>
 				{{/if}}

@@ -16,6 +16,9 @@ import {
 import {
   hudShopOfToken
 } from "./shop-vendor-rules.js"
+import {
+  SR5VehiclePassengers
+} from "../system/vehicle-passengers.js"
 
 /**
  * Icons of the system on the token HUD.
@@ -53,6 +56,7 @@ export default class SR5TokenHud extends foundry.applications.hud.TokenHUD {
     this.#addShopButton()
     SR5SharedVision.addHudButton(this)
     SR5Pickpocket.addHudButton(this)
+    SR5VehiclePassengers.addHudButtons(this)
     //Opened on someone else's token to pick his pocket: nothing else of his is the user's to touch
     if (!this.document?.isOwner) {
       for (const el of this.element?.querySelectorAll(".control-icon, .attribute, input, .palette") ?? []) {

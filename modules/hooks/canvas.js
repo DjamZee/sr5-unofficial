@@ -13,6 +13,9 @@ import {
 import {
   noteSceneLeavingCanvas
 } from "../system/scene-noise.js"
+import {
+  templateOfRegion
+} from "../system/region-template-bridge.js"
 
 //A linked actor reads the background count of the viewed scene when it has a token there (actorRollScene): on each
 //scene change, prepare again those of the new scene and of the one left, the count being 0 or not
@@ -76,6 +79,31 @@ export async function sr5HookUpdateMeasuredTemplate(templateDocument) {
 //The cone of a directional jammer (SR5 p. 443), on whatever scene it was placed, viewed or not
 export function sr5HookCreateMeasuredTemplate(templateDocument) {
   if (templateDocument.flags?.sr5?.jammerUuid) SR5_Jammer.refreshScene(templateDocument.parent)
+}
+
+//Foundry V14: a template placed by the system is a Region (region-template-bridge.js), and only the Region hooks are
+//called; each passes the template view of the Region on to the template hook above. Other Regions are left alone
+export function sr5HookCreateRegion(region) {
+  const template = templateOfRegion(region)
+  if (template) return sr5HookCreateMeasuredTemplate(template)
+}
+
+//drawMeasuredTemplate received the placeable, of which the hook reads only .document
+export function sr5HookDrawRegion(placeable) {
+  const template = templateOfRegion(placeable?.document)
+  if (template) return sr5HookDrawMeasuredTemplate({
+    document: template
+  })
+}
+
+export function sr5HookUpdateRegion(region) {
+  const template = templateOfRegion(region)
+  if (template) return sr5HookUpdateMeasuredTemplate(template)
+}
+
+export function sr5HookDeleteRegion(region) {
+  const template = templateOfRegion(region)
+  if (template) return sr5HookDeleteMeasuredTemplate(template)
 }
 
 export async function sr5HookUpdateScene(data, changes) {

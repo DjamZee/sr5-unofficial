@@ -14,7 +14,7 @@
 		<li class="item grid" data-item-id="{{_id}}" draggable="true">
 			<div class="col-10 deplie" data-helpTitle="{{localize 'SR5.HELP_MoreInfos'}}" data-helpMessage="{{localize 'SR5.HELP_MoreInfosMsg'}}">
 				{{#if (missing system.type system.karmaCost)}}
-				<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'ITEM.TypeTrait')}}">
+				<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'TYPES.Item.itemQuality')}}">
 					{{name}}
 				</p>
 				{{else}}

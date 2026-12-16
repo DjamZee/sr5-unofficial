@@ -35,7 +35,7 @@
 		<li class="item grid" data-item-id="{{_id}}" draggable="true">
 			<div class="col-4 deplie" data-helpTitle="{{localize 'SR5.HELP_MoreInfos'}}" data-helpMessage="{{localize 'SR5.HELP_MoreInfosMsg'}}">
 				{{#if (missing system.type system.range system.actionType system.duration)}}
-				<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'ITEM.TypePouvoir')}}">{{name}}</p>
+				<p class="incomplete" data-tooltip="{{localize 'SR5.UI_WarningMissingValues' type=(localize 'TYPES.Item.itemPower')}}">{{name}}</p>
 				{{else}}
 				<p>{{name}}{{#if system.itemRating}} ({{system.itemRating}}){{/if}}</p>
 				{{/if}}

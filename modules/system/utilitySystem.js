@@ -104,7 +104,7 @@ export class SR5_SystemHelpers {
 
     // System Migration Version
     game.settings.register("sr5", "systemMigrationVersion", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: String,
@@ -113,7 +113,7 @@ export class SR5_SystemHelpers {
 
     // Computed modifiers emptied in the source (migration-source-modifiers.js): the version run on this world
     game.settings.register("sr5", "sourceModifiersMigration", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Number,
@@ -122,7 +122,7 @@ export class SR5_SystemHelpers {
 
     // Legacy biography keys unset in the database (migration-legacy-biography.js): the version run on this world
     game.settings.register("sr5", "legacyBiographyMigration", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Number,
@@ -132,7 +132,7 @@ export class SR5_SystemHelpers {
     // Free text origins of active effects copied into flags.sr5.origin (migration-effect-origin.js): the version run
     // on this world. It must run in V13: Foundry V14 sets such an origin to null when it loads the world
     game.settings.register("sr5", "effectOriginMigration", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Number,
@@ -142,7 +142,7 @@ export class SR5_SystemHelpers {
     // The former mentor qualities the world migration left as they were (mentor-conversion.js): "actorId.itemId",
     // so that the GM is told of each one once
     game.settings.register("sr5", "mentorMigrationWarned", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Array,
@@ -151,7 +151,7 @@ export class SR5_SystemHelpers {
 
     // Head case Nanite Volume moved out of Resonance: done once per world, whatever its migration version
     game.settings.register("sr5", "migrationHeadcaseNanite", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Boolean,
@@ -160,7 +160,7 @@ export class SR5_SystemHelpers {
 
     // Standard flashlight given its specialEffect ("flashLight") instead of being recognised by its name: once per world
     game.settings.register("sr5", "migrationFlashlightEffect", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Boolean,
@@ -169,7 +169,7 @@ export class SR5_SystemHelpers {
 
     // A spirit's engulf or attack written from its Force follows its Magic: once per world
     game.settings.register("sr5", "migrationSpiritMagicPowers", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Boolean,
@@ -178,7 +178,7 @@ export class SR5_SystemHelpers {
 
     // The old Elemental Attacks and the range of them all: once per world, after the pass above
     game.settings.register("sr5", "migrationSpiritElementalAttacks", {
-      name: "SR5.TEXT_TBD",
+      name: "SR5.SETTINGS_InternalMigration_T",
       scope: "world",
       config: false,
       type: Boolean,

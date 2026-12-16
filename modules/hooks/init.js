@@ -389,6 +389,9 @@ import {
 import {
   spriteTypesApi
 } from "../entities/actors/sprite-types.js"
+import {
+  patchTemplateFromRegion
+} from "../system/region-template-bridge.js"
 
 export async function sr5HookInit() {
   //The Lite inside the system: its packs taken out when a Megapack module is active, the other editions' links sent
@@ -651,6 +654,8 @@ export async function sr5HookInit() {
   if ((game.release?.generation ?? 13) < 14) foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.MeasuredTemplateDocument, "SR5", SR5MeasuredTemplateConfig, {
     makeDefault: true
   })
+  //V14: the template view of a Region measured on its own scene's grid (region-template-bridge.js)
+  patchTemplateFromRegion()
 
   // Preload Handlebars Templates
   await preloadHandlebarsTemplates()

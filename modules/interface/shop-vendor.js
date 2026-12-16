@@ -564,7 +564,7 @@ export class SR5ShopVendor {
           }
         },
       }, {
-        action: 'cancel', label: game.i18n.localize('Cancel'), icon: 'fas fa-xmark',
+        action: 'cancel', label: game.i18n.localize('SR5.Cancel'), icon: 'fas fa-xmark',
       }],
     })
     if (!result || typeof result !== 'object') return null

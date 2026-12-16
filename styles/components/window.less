@@ -32,6 +32,16 @@
     padding: 0;
     gap: 0 !important;
 
+    // V14 : le cœur remonte et élargit de 16 px les onglets du haut (nav.tabs.sheet-tabs.top-tabs, marges négatives
+    // pensées pour sa marge intérieure de 16 px). Le contenu n'a plus de marge ici : sans cette ligne, les onglets
+    // passaient sous la barre de titre quand ils sont en tête (configurations de scène, de jeton, de lumière, de tuile)
+    // et mordaient sur le bloc du dessus quand ils viennent après (effet actif, cartes, table aléatoire). Une fenêtre
+    // qui rend une marge à son contenu recale ses onglets elle-même (table-result-config.less). Repéré par Firmin#3752.
+    nav.tabs.sheet-tabs.top-tabs {
+      margin-top: 0;
+      margin-inline: 0;
+    }
+
     /* Override Foundry theme variables for light surface */
     --color-form-label        : var(--sr-text-color-dark);
     --color-form-label-hover  : var(--sr-ui-border-color);
@@ -844,7 +854,7 @@
       /* FA icon */
       &::before {
         content: var(--fa) !important;
-        font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
+        font-family: var(--font-awesome) !important;
         font-weight: 900 !important;
         position: static !important;
         display: inline-block !important;

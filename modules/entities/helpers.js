@@ -540,6 +540,15 @@ export class SR5_EntityHelpers {
     return tokenDocument
   }
 
+  //The update that gives a token its vision: the fields getVisionData settles, never the whole token. The whole copy
+  //carried the delta of an unlinked token, and Foundry V14 sends it back as `delta: null` on a token just created:
+  //from then on, a key removed from the delta (unsetFlag, "-=") stayed on that browser until it was reloaded
+  static visionUpdate(tokenData){
+    return {
+      sight: tokenData.sight, detectionModes: tokenData.detectionModes
+    }
+  }
+
   //A token's detection modes with only the one of the vision in use among the system's vision modes. Foundry V13 keeps
   //them in an array of {id, enabled, range}, Foundry V14 in an object keyed by id ({basicSight: {enabled, range}}): the
   //result has the shape it was given. In the object, a key cannot be dropped by an update, so the vision modes not in

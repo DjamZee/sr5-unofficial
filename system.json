@@ -18,11 +18,10 @@
   "readme": "https://github.com/DjamZee/sr5-unofficial#readme",
   "bugs": "https://github.com/DjamZee/sr5-unofficial/issues",
   "changelog": "https://github.com/DjamZee/sr5-unofficial/releases",
-  "version": "13.2.9",
+  "version": "14.0.0",
   "compatibility": {
-    "minimum": "13",
-    "maximum": "13",
-    "verified": "13.351"
+    "minimum": "14",
+    "verified": "14.371"
   },
   "esmodules": [
     "modules/sr5.js"
@@ -132,7 +131,7 @@
   "socket": true,
   "url": "https://github.com/DjamZee/sr5-unofficial",
   "manifest": "https://github.com/DjamZee/sr5-unofficial/releases/latest/download/system.json",
-  "download": "https://github.com/DjamZee/sr5-unofficial/releases/download/v13.2.9/sr5.zip",
+  "download": "https://github.com/DjamZee/sr5-unofficial/releases/download/v14.0.0/sr5.zip",
   "background": "systems/sr5/assets/img/accueil.webp",
   "initiative": "1d6",
   "flags": {

@@ -112,7 +112,7 @@ export class SR5_CharacterVisionUtility {
   static async applyVisionToToken(actor) {
     for (let token of this.getTokensOfActor(actor)) {
       const tokenData = await SR5_EntityHelpers.getVisionData(foundry.utils.duplicate(token), actor, token.parent)
-      await token.update(tokenData)
+      await token.update(SR5_EntityHelpers.visionUpdate(tokenData))
     }
   }
 

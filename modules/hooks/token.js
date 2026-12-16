@@ -14,9 +14,11 @@ import {
 export async function sr5HookCreateToken(tokenDocument) {
   if (!game.user.isGM) return
   let tokenData = foundry.utils.duplicate(tokenDocument)
-  if (tokenData.texture.src == "") tokenData.texture.src = tokenDocument.actor.img
   tokenData = await SR5_EntityHelpers.getVisionData(tokenData, tokenDocument.actor, tokenDocument.parent)
-  await tokenDocument.update(tokenData)
+  //The vision fields only: the whole token carried the delta of an unlinked token (see visionUpdate)
+  const update = SR5_EntityHelpers.visionUpdate(tokenData)
+  if (tokenDocument.texture?.src == "") update["texture.src"] = tokenDocument.actor.img
+  await tokenDocument.update(update)
 }
 
 export async function sr5HookUpdateToken(tokenDocument, change) {
